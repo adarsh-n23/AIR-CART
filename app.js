@@ -276,6 +276,7 @@ const accountCreateForm = document.getElementById("account-create-form");
 const accountMessage = document.getElementById("account-message");
 const accountsStorageKey = "allcart-demo-accounts";
 const currentAccountStorageKey = "allcart-demo-current-phone";
+const ordersStorageKey = "allcart-demo-orders";
 const accounts = (() => {
   const savedAccounts = localStorage.getItem(accountsStorageKey);
   if (savedAccounts === null) return [];
@@ -296,6 +297,41 @@ let currentAccount = accounts.find((account) => account.phone === savedAccountPh
 if (savedAccountPhone && !currentAccount) localStorage.removeItem(currentAccountStorageKey);
 let pendingAccountAction = null;
 let pendingOrder = null;
+
+function loadDemoOrders() {
+  const savedOrders = localStorage.getItem(ordersStorageKey);
+  if (savedOrders === null) return [];
+  const parsedOrders = JSON.parse(savedOrders);
+  const invalidOrder = (order) => {
+    if (
+      !order ||
+      typeof order.orderReference !== "string" ||
+      typeof order.accountPhone !== "string" ||
+      !/^[6-9][0-9]{9}$/.test(order.accountPhone) ||
+      typeof order.createdAt !== "string" ||
+      !Number.isFinite(Date.parse(order.createdAt)) ||
+      !Number.isSafeInteger(order.total) ||
+      order.total < 0 ||
+      order.status !== "payment_pending" ||
+      !Array.isArray(order.items) ||
+      order.items.length === 0
+    ) return true;
+    return order.items.some((item) =>
+      !item ||
+      typeof item.name !== "string" ||
+      !item.name ||
+      !Number.isSafeInteger(item.quantity) ||
+      item.quantity < 1 ||
+      !Number.isSafeInteger(item.unitPrice) ||
+      item.unitPrice < 0
+    ) || order.total !== order.items.reduce((sum, item) => sum + item.quantity * item.unitPrice, 0);
+  };
+  if (!Array.isArray(parsedOrders) || parsedOrders.some(invalidOrder)) {
+    throw new TypeError("Saved Allcart demo orders are invalid.");
+  }
+  return parsedOrders;
+}
+
 document.getElementById("search-input").value = searchTerm;
 document.querySelectorAll(".category-link").forEach((item) => item.classList.toggle("active", item.dataset.category === activeCategory));
 
@@ -397,6 +433,45 @@ function renderCheckoutItems(container, items) {
   });
 }
 
+function renderMyOrders() {
+  const orders = loadDemoOrders()
+    .filter((order) => order.accountPhone === currentAccount.phone)
+    .sort((a, b) => Date.parse(b.createdAt) - Date.parse(a.createdAt));
+  const list = document.getElementById("account-orders-list");
+  const emptyState = document.getElementById("account-orders-empty");
+  list.replaceChildren();
+  emptyState.hidden = orders.length !== 0;
+
+  orders.forEach((order) => {
+    const card = document.createElement("article");
+    const header = document.createElement("div");
+    const reference = document.createElement("h3");
+    const status = document.createElement("span");
+    const date = document.createElement("p");
+    const items = document.createElement("ul");
+    const total = document.createElement("p");
+
+    card.className = "account-order-card";
+    header.className = "account-order-header";
+    reference.textContent = order.orderReference;
+    status.className = "account-order-status";
+    status.textContent = "Payment verification pending";
+    header.append(reference, status);
+    date.className = "account-order-date";
+    date.textContent = `Placed ${new Date(order.createdAt).toLocaleString("en-IN")}`;
+    items.className = "account-order-items";
+    order.items.forEach((item) => {
+      const line = document.createElement("li");
+      line.textContent = `${item.quantity} × ${item.name} · ${money(item.quantity * item.unitPrice)}`;
+      items.append(line);
+    });
+    total.className = "account-order-total";
+    total.textContent = `Total: ${money(order.total)}`;
+    card.append(header, date, items, total);
+    list.append(card);
+  });
+}
+
 function updateAccountButton() {
   const accountButton = document.getElementById("account-button");
   const accountLabel = document.getElementById("account-label");
@@ -414,8 +489,10 @@ function openAccountModal(action) {
   accountMessage.textContent = "";
   const authView = document.getElementById("account-auth-view");
   const profileView = document.getElementById("account-profile-view");
+  const ordersView = document.getElementById("account-orders-view");
   authView.hidden = Boolean(currentAccount);
   profileView.hidden = !currentAccount;
+  ordersView.hidden = true;
   if (currentAccount) {
     document.getElementById("account-profile-name").textContent = currentAccount.fullName;
     document.getElementById("account-profile-phone").textContent = currentAccount.phone;
@@ -428,6 +505,16 @@ function openAccountModal(action) {
   overlay.classList.add("open");
   document.body.style.overflow = "hidden";
   if (!currentAccount) accountLoginForm.elements.phone.focus();
+}
+
+function showMyOrders() {
+  if (!currentAccount) {
+    openAccountModal();
+    return;
+  }
+  renderMyOrders();
+  document.getElementById("account-profile-view").hidden = true;
+  document.getElementById("account-orders-view").hidden = false;
 }
 
 function closeAccountModal() {
@@ -614,6 +701,23 @@ paymentForm.addEventListener("submit", (event) => {
   const whatsappUrl = `https://wa.me/918434509267?text=${encodeURIComponent(whatsappMessage)}`;
   document.getElementById("whatsapp-order-link").href = whatsappUrl;
 
+  const savedOrders = loadDemoOrders();
+  if (!savedOrders.some((order) => order.orderReference === orderReference)) {
+    savedOrders.unshift({
+      orderReference,
+      accountPhone: currentAccount.phone,
+      createdAt: new Date().toISOString(),
+      total,
+      status: "payment_pending",
+      items: items.map(({ product, quantity }) => ({
+        name: product.name,
+        quantity,
+        unitPrice: product.price
+      }))
+    });
+    localStorage.setItem(ordersStorageKey, JSON.stringify(savedOrders));
+  }
+
   cart.clear();
   updateCart();
   checkoutForm.reset();
@@ -695,6 +799,16 @@ document.getElementById("close-checkout").addEventListener("click", closeCheckou
 document.getElementById("continue-shopping").addEventListener("click", closeCheckout);
 document.getElementById("account-button").addEventListener("click", () => openAccountModal());
 document.getElementById("close-account").addEventListener("click", closeAccountModal);
+document.getElementById("confirmation-my-orders").addEventListener("click", () => {
+  closeCheckout();
+  openAccountModal();
+  showMyOrders();
+});
+document.getElementById("view-my-orders-button").addEventListener("click", showMyOrders);
+document.getElementById("back-to-account-button").addEventListener("click", () => {
+  document.getElementById("account-orders-view").hidden = true;
+  document.getElementById("account-profile-view").hidden = false;
+});
 document.getElementById("account-login-tab").addEventListener("click", () => setAccountMode("login"));
 document.getElementById("account-create-tab").addEventListener("click", () => setAccountMode("create"));
 accountLoginForm.addEventListener("submit", (event) => {

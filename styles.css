@@ -364,7 +364,7 @@ body[data-page="product"] .site-header { max-width: none; }
 .checkout-modal { position: fixed; z-index: 7; top: 50%; left: 50%; width: min(720px,calc(100vw - 28px)); max-height: calc(100vh - 28px); padding: 24px; overflow-y: auto; border: 1px solid #dfe5eb; border-radius: 5px; background: #fff; box-shadow: 0 18px 60px #10243d40; transform: translate(-50%,-50%); }
 .checkout-modal[hidden],.order-confirmation[hidden],#checkout-form-view[hidden],#checkout-payment-view[hidden] { display: none; }
 .account-modal { position: fixed; z-index: 8; top: 50%; left: 50%; width: min(440px,calc(100vw - 28px)); max-height: calc(100vh - 28px); padding: 24px; overflow-y: auto; border: 1px solid #dfe5eb; border-radius: 5px; background: #fff; box-shadow: 0 18px 60px #10243d40; transform: translate(-50%,-50%); }
-.account-modal[hidden],#account-auth-view[hidden],#account-profile-view[hidden],#account-create-form[hidden] { display: none; }
+.account-modal[hidden],#account-auth-view[hidden],#account-profile-view[hidden],#account-create-form[hidden],#account-orders-view[hidden] { display: none; }
 .checkout-header { display: flex; align-items: flex-start; justify-content: space-between; padding-bottom: 15px; border-bottom: 1px solid #e8ebef; }
 .checkout-header .eyebrow { color: #748296; }
 .checkout-header h2 { margin: 5px 0 0; color: #203047; font-family: var(--display); font-size: 23px; }
@@ -379,6 +379,16 @@ body[data-page="product"] .site-header { max-width: none; }
 .account-profile-name { margin: 18px 0 4px; color: #203047; font-size: 15px; font-weight: 700; }
 .account-profile-phone { margin: 0; color: #65748a; font-size: 12px; }
 .account-logout { background: #65748a; }
+.account-orders-notice { margin: 13px 0; color: #65748a; font-size: 10px; line-height: 1.55; }
+.account-orders-list { max-height: 52vh; display: grid; gap: 10px; overflow-y: auto; }
+.account-order-card { padding: 12px; border: 1px solid #e2e6eb; border-radius: 3px; background: #f8fafc; }
+.account-order-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
+.account-order-header h3 { margin: 0; color: #203047; font-size: 11px; }
+.account-order-status { padding: 4px 7px; border-radius: 12px; background: #fff2d6; color: #8a5a00; font-size: 8px; font-weight: 700; text-align: center; }
+.account-order-date { margin: 7px 0; color: #748296; font-size: 9px; }
+.account-order-items { margin: 0; padding-left: 16px; color: #43536a; font-size: 10px; line-height: 1.6; }
+.account-order-total { margin: 8px 0 0; color: #203047; font-size: 11px; font-weight: 700; text-align: right; }
+.account-orders-empty { padding: 20px 10px; color: #748296; font-size: 11px; text-align: center; }
 .checkout-notice { margin: 14px 0; color: #65748a; font-size: 11px; line-height: 1.6; }
 .checkout-order-summary { margin: 14px 0 18px; padding: 10px 13px; border: 1px solid #e8ebef; border-radius: 3px; background: #f8fafc; }
 .checkout-items { display: grid; gap: 8px; }
