@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#1769d2" />
+    <meta name="description" content="Product details and shopping information from Aircart." />
+    <title>Product details — Aircart</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body data-page="product">
+    <div class="announcement">
+      <span>Everyday shopping, made easy.</span>
+      <a href="index.html">Continue shopping <span aria-hidden="true">→</span></a>
+    </div>
+
+    <header class="site-header">
+      <a class="brand" href="index.html" aria-label="Aircart home">
+        <span class="brand-mark" aria-hidden="true"><span></span><span></span><span></span></span>
+        <span>aircart<span class="brand-period">.</span></span>
+      </a>
+      <form class="search" action="index.html" role="search">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"></circle><path d="m16 16 4.5 4.5"></path></svg>
+        <input name="q" type="search" placeholder="Search for products, brands and more" aria-label="Search products" />
+      </form>
+      <div class="header-actions">
+        <a class="icon-button product-cart-link" href="index.html?openCart=1" aria-label="Open shopping cart">
+          <span class="cart-icon-wrap"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h2l2.2 11.1a2 2 0 0 0 2 1.6h8.5a2 2 0 0 0 2-1.6L21 8H6"></path><circle cx="10" cy="20" r="1"></circle><circle cx="18" cy="20" r="1"></circle></svg><span class="cart-count" id="detail-cart-count">0</span></span>
+          <span>Cart</span>
+        </a>
+      </div>
+    </header>
+
+    <main class="product-detail-main">
+      <nav class="product-breadcrumb" aria-label="Breadcrumb">
+        <a href="index.html">Home</a><span>›</span><a href="index.html">Shop</a><span>›</span><span id="detail-breadcrumb">Product</span>
+      </nav>
+
+      <section class="product-detail" id="product-detail" aria-labelledby="detail-name" hidden>
+        <div class="product-detail-media">
+          <span class="product-detail-badge" id="detail-badge"></span>
+          <img id="detail-image" alt="" />
+          <a class="detail-image-credit" id="detail-image-credit" target="_blank" rel="noreferrer" hidden></a>
+        </div>
+        <div class="product-detail-copy">
+          <span class="eyebrow" id="detail-category"></span>
+          <h1 id="detail-name"></h1>
+          <div class="detail-rating"><span>★</span><strong id="detail-rating"></strong><span id="detail-reviews"></span></div>
+          <div class="detail-price-row">
+            <strong class="detail-price" id="detail-price"></strong>
+            <span class="detail-old-price" id="detail-old-price"></span>
+            <span class="detail-discount" id="detail-discount"></span>
+          </div>
+          <p class="detail-description" id="detail-description"></p>
+
+          <div class="detail-delivery">
+            <span class="delivery-check">✓</span>
+            <div><strong>Free delivery</strong><small>Delivery options are shown at checkout.</small></div>
+          </div>
+
+          <div class="detail-quantity">
+            <span>Quantity</span>
+            <div class="quantity">
+              <button id="quantity-decrease" aria-label="Decrease quantity">−</button>
+              <span id="detail-quantity">1</span>
+              <button id="quantity-increase" aria-label="Increase quantity">+</button>
+            </div>
+          </div>
+
+          <div class="detail-actions">
+            <button class="detail-add-button" id="detail-add-button">Add to cart</button>
+            <button class="detail-buy-button" id="detail-buy-button">Buy now</button>
+          </div>
+          <p class="detail-demo-note">Demo storefront: product availability, ratings and checkout are not live.</p>
+        </div>
+      </section>
+
+      <section class="product-page-error" id="product-page-error" hidden>
+        <span>✿</span>
+        <h1>We couldn't find that product</h1>
+        <p>It may have moved. Head back to Aircart to find something else.</p>
+        <a href="index.html">Back to Aircart</a>
+      </section>
+
+      <a class="detail-back-link" href="index.html">← Back to all finds</a>
+    </main>
+
+    <footer><a class="brand footer-brand" href="index.html"><span class="brand-mark" aria-hidden="true"><span></span><span></span><span></span></span><span>aircart<span class="brand-period">.</span></span></a><span>Made for your everyday. Made with a little extra care.</span><span>© 2025 Aircart</span></footer>
+    <div class="toast" id="detail-toast" role="status" aria-live="polite"></div>
+    <script src="app.js"></script>
+  </body>
+</html>

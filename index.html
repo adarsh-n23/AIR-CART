@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#1769d2" />
+    <meta
+      name="description"
+      content="Discover great finds across tech, fashion, home and more at Aircart."
+    />
+    <title>Aircart — Find your everyday</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <div class="announcement">
+      <span>Everyday shopping, made easy.</span>
+      <span class="announcement-right">Free delivery on eligible orders <span aria-hidden="true">→</span></span>
+    </div>
+
+    <header class="site-header">
+      <a class="brand" href="#" aria-label="Aircart home">
+        <span class="brand-mark" aria-hidden="true"><span></span><span></span><span></span></span>
+        <span>aircart<span class="brand-period">.</span></span>
+      </a>
+      <form class="search" id="search-form" role="search">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"></circle><path d="m16 16 4.5 4.5"></path></svg>
+        <input id="search-input" type="search" placeholder="Search for products, brands and more" aria-label="Search products" />
+        <kbd>⌘ K</kbd>
+      </form>
+      <div class="header-actions">
+        <button class="icon-button account-button" id="account-button" aria-label="Your account">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.5"></circle><path d="M5 20a7 7 0 0 1 14 0"></path></svg>
+          <span>Account</span>
+        </button>
+        <button class="icon-button cart-button" id="cart-button" aria-label="Shopping cart">
+          <span class="cart-icon-wrap"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h2l2.2 11.1a2 2 0 0 0 2 1.6h8.5a2 2 0 0 0 2-1.6L21 8H6"></path><circle cx="10" cy="20" r="1"></circle><circle cx="18" cy="20" r="1"></circle></svg><span class="cart-count" id="cart-count">0</span></span>
+          <span>Cart</span>
+        </button>
+      </div>
+    </header>
+
+    <main>
+      <nav class="category-nav" aria-label="Shop departments">
+        <button class="category-link active" data-category="All"><span class="category-icon">✦</span><span>All offers</span></button>
+        <button class="category-link" data-category="Electronics"><span class="category-icon">🎧</span><span>Electronics</span></button>
+        <button class="category-link" data-category="Fashion"><span class="category-icon">👟</span><span>Fashion</span></button>
+        <button class="category-link" data-category="Home"><span class="category-icon">🏠</span><span>Home</span></button>
+        <button class="category-link" data-category="Beauty"><span class="category-icon">✨</span><span>Beauty</span></button>
+        <button class="category-link" data-category="Grocery"><span class="category-icon">🛒</span><span>Grocery</span></button>
+        <button class="category-link" data-category="Sports"><span class="category-icon">🏸</span><span>Sports</span></button>
+        <button class="category-link" data-category="Books"><span class="category-icon">📚</span><span>Books</span></button>
+      </nav>
+
+      <section class="hero" aria-label="Featured collection">
+        <div class="hero-copy">
+          <span class="eyebrow"><span class="eyebrow-dot"></span> AIR CART MEGA DEALS</span>
+          <h1>Big savings.<br />Better <em>choices.</em></h1>
+          <p>Shop electronics, fashion, home essentials and more—all in one place.</p>
+          <a class="hero-cta" href="index.html?category=Electronics">Explore electronics <span>→</span></a>
+          <div class="hero-note"><span class="hero-note-check">✓</span><span>Discover 150+ picks across <strong>7 categories</strong></span></div>
+        </div>
+        <div class="hero-art">
+          <div class="hero-sun"></div>
+          <div class="hero-image hero-image-back"><img src="https://images.unsplash.com/photo-1505740420928-5e560c06d30e?auto=format&fit=crop&w=700&q=85" alt="Studio headphones" /></div>
+          <div class="hero-image hero-image-front"><img src="https://images.unsplash.com/photo-1608043152269-423dbba4e7e1?auto=format&fit=crop&w=700&q=85" alt="Portable speaker" /></div>
+          <div class="floating-note"><span>✦</span><div><strong>Top electronics</strong><small>Sound good, feel good</small></div></div>
+          <span class="hero-sparkle sparkle-one">✳</span><span class="hero-sparkle sparkle-two">✦</span>
+        </div>
+        <div class="hero-pagination"><span class="page-active"></span><span></span><span></span><span></span><span class="page-number">01 <i>/ 05</i></span></div>
+      </section>
+
+      <section class="perks" aria-label="Shopping benefits">
+        <div class="perk"><span class="perk-icon peach">↗</span><div><strong>Good prices, always</strong><small>Little treats for your wallet</small></div></div>
+        <div class="perk"><span class="perk-icon mint">⌁</span><div><strong>At your door, pronto</strong><small>Fast, fuss-free delivery</small></div></div>
+        <div class="perk"><span class="perk-icon lilac">♡</span><div><strong>Shop happy, always</strong><small>Easy returns, zero worries</small></div></div>
+        <div class="perk"><span class="perk-icon yellow">✳</span><div><strong>Real people, real help</strong><small>We're just a message away</small></div></div>
+      </section>
+
+      <a class="deal-strip" href="#products"><span class="deal-tag">TODAY'S DEALS</span><strong>Top offers across your favourite categories</strong><span>Shop all deals <b>→</b></span><i aria-hidden="true">✦</i></a>
+
+      <section class="shop-section" id="products">
+        <div class="section-heading">
+          <div><span class="eyebrow section-eyebrow">GREAT PICKS, EVERY DAY</span><h2>Deals picked for <em>you</em></h2></div>
+          <div class="product-tools"><span id="results-count">Showing all the good stuff</span><button class="sort-button" id="sort-button">Picked for you <span>⌄</span></button></div>
+        </div>
+        <div class="product-grid" id="product-grid"></div>
+        <div class="empty-state" id="empty-state" hidden><span>✿</span><h3>No finds just yet</h3><p>Try another search or browse everything we love.</p><button id="clear-search">Show me everything</button></div>
+      </section>
+
+      <section class="bottom-banner">
+        <div><span class="eyebrow">A LITTLE LOVE IN YOUR INBOX</span><h2>Good things, <em>occasionally.</em></h2><p>Sign up for first dibs, sweet deals, and zero spam. Pinky promise.</p></div>
+        <form class="newsletter-form" id="newsletter-form"><label class="sr-only" for="email-input">Your email address</label><input id="email-input" type="email" placeholder="Your email address" required /><button type="submit">Count me in <span>→</span></button></form>
+        <span class="banner-flower" aria-hidden="true">✿</span>
+      </section>
+    </main>
+
+    <footer><a class="brand footer-brand" href="#"><span class="brand-mark" aria-hidden="true"><span></span><span></span><span></span></span><span>aircart<span class="brand-period">.</span></span></a><span>Made for your everyday. Made with a little extra care.</span><span>© 2025 Aircart</span></footer>
+
+    <div class="overlay" id="overlay"></div>
+    <aside class="cart-drawer" id="cart-drawer" aria-label="Your shopping cart" aria-hidden="true">
+      <div class="drawer-header"><div><span class="eyebrow">YOUR LITTLE PILE OF JOY</span><h2>Your cart <span id="drawer-count">(0)</span></h2></div><button class="close-drawer" id="close-drawer" aria-label="Close cart">×</button></div>
+      <div class="cart-items" id="cart-items"></div>
+      <div class="cart-empty" id="cart-empty"><span>🛍️</span><h3>Your cart feels a little light</h3><p>Go find something that makes you smile.</p><button id="keep-browsing">Keep browsing</button></div>
+      <div class="cart-footer" id="cart-footer"><div class="subtotal"><span>Subtotal</span><strong id="cart-subtotal">₹0</strong></div><p>Shipping and any applicable discounts are calculated at checkout.</p><button class="checkout-button" id="checkout-button">Continue to checkout <span>→</span></button></div>
+    </aside>
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+    <script src="app.js"></script>
+  </body>
+</html>
