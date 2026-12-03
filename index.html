@@ -6,9 +6,9 @@
     <meta name="theme-color" content="#1769d2" />
     <meta
       name="description"
-      content="Discover great finds across tech, fashion, home and more at Aircart."
+      content="Discover great finds across tech, fashion, home and more at Allcart."
     />
-    <title>Aircart — Find your everyday</title>
+    <title>Allcart — Find your everyday</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
@@ -24,9 +24,9 @@
     </div>
 
     <header class="site-header">
-      <a class="brand" href="#" aria-label="Aircart home">
+      <a class="brand" href="#" aria-label="Allcart home">
         <span class="brand-mark" aria-hidden="true"><span></span><span></span><span></span></span>
-        <span>aircart<span class="brand-period">.</span></span>
+        <span>allcart<span class="brand-period">.</span></span>
       </a>
       <form class="search" id="search-form" role="search">
         <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"></circle><path d="m16 16 4.5 4.5"></path></svg>
@@ -59,7 +59,7 @@
 
       <section class="hero" aria-label="Featured collection">
         <div class="hero-copy">
-          <span class="eyebrow"><span class="eyebrow-dot"></span> AIR CART MEGA DEALS</span>
+          <span class="eyebrow"><span class="eyebrow-dot"></span> ALLCART MEGA DEALS</span>
           <h1>Big savings.<br />Better <em>choices.</em></h1>
           <p>Shop electronics, fashion, home essentials and more—all in one place.</p>
           <a class="hero-cta" href="index.html?category=Electronics">Explore electronics <span>→</span></a>
@@ -100,7 +100,7 @@
       </section>
     </main>
 
-    <footer><a class="brand footer-brand" href="#"><span class="brand-mark" aria-hidden="true"><span></span><span></span><span></span></span><span>aircart<span class="brand-period">.</span></span></a><span>Made for your everyday. Made with a little extra care.</span><span>© 2025 Aircart</span></footer>
+    <footer><a class="brand footer-brand" href="#"><span class="brand-mark" aria-hidden="true"><span></span><span></span><span></span></span><span>allcart<span class="brand-period">.</span></span></a><span>Made for your everyday. Made with a little extra care.</span><span>© 2025 Allcart</span></footer>
 
     <div class="overlay" id="overlay"></div>
     <aside class="cart-drawer" id="cart-drawer" aria-label="Your shopping cart" aria-hidden="true">
@@ -109,6 +109,40 @@
       <div class="cart-empty" id="cart-empty"><span>🛍️</span><h3>Your cart feels a little light</h3><p>Go find something that makes you smile.</p><button id="keep-browsing">Keep browsing</button></div>
       <div class="cart-footer" id="cart-footer"><div class="subtotal"><span>Subtotal</span><strong id="cart-subtotal">₹0</strong></div><p>Shipping and any applicable discounts are calculated at checkout.</p><button class="checkout-button" id="checkout-button">Continue to checkout <span>→</span></button></div>
     </aside>
+    <section class="checkout-modal" id="checkout-modal" role="dialog" aria-modal="true" aria-labelledby="checkout-title" aria-hidden="true" hidden>
+      <div class="checkout-header"><div><span class="eyebrow">SECURE CHECKOUT</span><h2 id="checkout-title">Delivery details</h2></div><button class="close-drawer" id="close-checkout" aria-label="Close checkout">×</button></div>
+      <div id="checkout-form-view">
+        <p class="checkout-notice">Demo checkout only: payment and delivery are not connected. On submit, WhatsApp opens with these details addressed to 8434509267; you must tap Send there.</p>
+        <div class="checkout-order-summary"><div class="checkout-items" id="checkout-items"></div><div class="checkout-total"><span>Order total</span><strong id="checkout-total">₹0</strong></div></div>
+        <form id="checkout-form">
+          <div class="checkout-fields">
+            <label>Full name<input name="fullName" autocomplete="name" maxlength="80" required /></label>
+            <label>Mobile number<input name="phone" type="tel" inputmode="numeric" autocomplete="tel" pattern="[6-9][0-9]{9}" maxlength="10" placeholder="10-digit mobile number" required /></label>
+            <label>Email address<input name="email" type="email" autocomplete="email" maxlength="120" required /></label>
+            <label class="checkout-field-wide">Flat, house no., building<input name="addressLine1" autocomplete="address-line1" maxlength="120" required /></label>
+            <label class="checkout-field-wide">Area, street, sector, village<input name="addressLine2" autocomplete="address-line2" maxlength="120" required /></label>
+            <label>Landmark <span class="optional-label">(optional)</span><input name="landmark" maxlength="100" /></label>
+            <label>Town / City<input name="city" autocomplete="address-level2" maxlength="80" required /></label>
+            <label>District<input name="district" maxlength="80" required /></label>
+            <label>State / Union Territory<input name="state" autocomplete="address-level1" maxlength="80" required /></label>
+            <label>PIN code<input name="pincode" inputmode="numeric" autocomplete="postal-code" pattern="[0-9]{6}" maxlength="6" placeholder="6-digit PIN code" required /></label>
+            <label>Address type<select name="addressType" required><option value="Home">Home</option><option value="Work">Work</option><option value="Other">Other</option></select></label>
+            <div class="checkout-payment"><strong>Payment method</strong><span>Cash on delivery <small>(demo only)</small></span></div>
+          </div>
+          <button class="checkout-button checkout-submit" type="submit">Place demo order <span>→</span></button>
+        </form>
+      </div>
+      <div class="order-confirmation" id="order-confirmation" hidden>
+        <span class="order-success-mark" aria-hidden="true">✓</span>
+        <h3>Details ready to share</h3>
+        <p class="checkout-notice">WhatsApp opens with your order details addressed to 8434509267. If it does not open, use the button below. Tap Send in WhatsApp to send your request; this demo site does not process payment or delivery.</p>
+        <p class="order-number">Order reference: <strong id="confirmation-order-number"></strong></p>
+        <div class="confirmation-section"><h4>Delivery to</h4><p id="confirmation-customer"></p><p id="confirmation-address"></p><p id="confirmation-contact"></p></div>
+        <div class="confirmation-section"><h4>Items</h4><div class="checkout-items" id="confirmation-items"></div><div class="checkout-total"><span>Order total · COD</span><strong id="confirmation-total"></strong></div></div>
+        <a class="checkout-button checkout-submit" id="whatsapp-order-link" href="#" target="_blank" rel="noopener noreferrer">Open WhatsApp to send <span>→</span></a>
+        <button class="checkout-button checkout-submit" id="continue-shopping" type="button">Continue shopping</button>
+      </div>
+    </section>
     <div class="toast" id="toast" role="status" aria-live="polite"></div>
     <script src="app.js"></script>
   </body>

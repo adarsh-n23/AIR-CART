@@ -40,12 +40,12 @@ function loadCart() {
   if (savedCart === null) return new Map();
 
   const entries = JSON.parse(savedCart);
-  if (!Array.isArray(entries)) throw new TypeError("Saved Aircart cart must be a list.");
+  if (!Array.isArray(entries)) throw new TypeError("Saved Allcart cart must be a list.");
 
   const restoredCart = new Map();
   entries.forEach((entry) => {
     if (!entry || !Number.isSafeInteger(entry.id) || !Number.isSafeInteger(entry.quantity) || entry.quantity < 1) {
-      throw new TypeError("Saved Aircart cart contains an invalid item.");
+      throw new TypeError("Saved Allcart cart contains an invalid item.");
     }
     const product = products.find((item) => item.id === entry.id);
     if (product) restoredCart.set(product.id, { product, quantity: entry.quantity });
@@ -79,7 +79,7 @@ function initializeProductPage() {
   let toastTimer;
   const formatPrice = (amount) => `₹${priceFormatter.format(amount)}`;
 
-  document.title = `${product.name} — Aircart`;
+  document.title = `${product.name} — Allcart`;
   document.getElementById("detail-breadcrumb").textContent = product.name;
   document.getElementById("detail-category").textContent = product.brand
     ? `${product.brand} · ${product.category}`
@@ -90,7 +90,7 @@ function initializeProductPage() {
   document.getElementById("detail-price").textContent = formatPrice(product.price);
   document.getElementById("detail-old-price").textContent = formatPrice(product.oldPrice);
   document.getElementById("detail-discount").textContent = `${Math.round((1 - product.price / product.oldPrice) * 100)}% off`;
-  document.getElementById("detail-description").textContent = `Explore this ${product.category.toLowerCase()} pick from Aircart.`;
+  document.getElementById("detail-description").textContent = `Explore this ${product.category.toLowerCase()} pick from Allcart.`;
   document.getElementById("detail-badge").textContent = product.badge;
   const detailImage = document.getElementById("detail-image");
   detailImage.src = product.image;
@@ -161,6 +161,10 @@ const emptyState = document.getElementById("empty-state");
 const overlay = document.getElementById("overlay");
 const drawer = document.getElementById("cart-drawer");
 const toast = document.getElementById("toast");
+const checkoutModal = document.getElementById("checkout-modal");
+const checkoutForm = document.getElementById("checkout-form");
+const checkoutFormView = document.getElementById("checkout-form-view");
+const orderConfirmation = document.getElementById("order-confirmation");
 document.getElementById("search-input").value = searchTerm;
 document.querySelectorAll(".category-link").forEach((item) => item.classList.toggle("active", item.dataset.category === activeCategory));
 
@@ -247,6 +251,111 @@ function closeCart() {
   document.body.style.overflow = "";
 }
 
+function renderCheckoutItems(container, items) {
+  container.replaceChildren();
+  items.forEach(({ product, quantity }) => {
+    const row = document.createElement("div");
+    const name = document.createElement("span");
+    const price = document.createElement("strong");
+    row.className = "checkout-item";
+    name.textContent = `${quantity} × ${product.name}`;
+    price.textContent = money(product.price * quantity);
+    row.append(name, price);
+    container.append(row);
+  });
+}
+
+function openCheckout() {
+  if (cart.size === 0) {
+    showToast("Add an item to your cart before checkout.");
+    return;
+  }
+  closeCart();
+  const items = [...cart.values()];
+  renderCheckoutItems(document.getElementById("checkout-items"), items);
+  document.getElementById("checkout-total").textContent = money(
+    items.reduce((total, { product, quantity }) => total + product.price * quantity, 0)
+  );
+  checkoutFormView.hidden = false;
+  orderConfirmation.hidden = true;
+  checkoutModal.hidden = false;
+  checkoutModal.setAttribute("aria-hidden", "false");
+  overlay.classList.add("open");
+  document.body.style.overflow = "hidden";
+  checkoutForm.elements.fullName.focus();
+}
+
+function closeCheckout() {
+  checkoutModal.hidden = true;
+  checkoutModal.setAttribute("aria-hidden", "true");
+  overlay.classList.remove("open");
+  document.body.style.overflow = "";
+}
+
+checkoutForm.addEventListener("submit", (event) => {
+  event.preventDefault();
+  if (cart.size === 0) {
+    closeCheckout();
+    showToast("Your cart is empty. Add an item to place an order.");
+    return;
+  }
+
+  const formData = new FormData(checkoutForm);
+  const items = [...cart.values()];
+  const total = items.reduce((sum, { product, quantity }) => sum + product.price * quantity, 0);
+  const landmark = String(formData.get("landmark")).trim();
+  const addressLines = [
+    formData.get("addressLine1"),
+    formData.get("addressLine2"),
+    landmark ? `Near ${landmark}` : "",
+    `${formData.get("city")}, ${formData.get("district")}`,
+    `${formData.get("state")} - ${formData.get("pincode")}`
+  ].filter(Boolean);
+
+  const orderReference = `AC-${Date.now().toString(36).toUpperCase()}`;
+  document.getElementById("confirmation-order-number").textContent = orderReference;
+  document.getElementById("confirmation-customer").textContent =
+    `${formData.get("fullName")} · ${formData.get("addressType")} address`;
+  document.getElementById("confirmation-address").textContent = addressLines.join(", ");
+  document.getElementById("confirmation-contact").textContent =
+    `${formData.get("phone")} · ${formData.get("email")}`;
+  renderCheckoutItems(document.getElementById("confirmation-items"), items);
+  document.getElementById("confirmation-total").textContent = money(total);
+
+  const whatsappMessage = [
+    "Allcart order request",
+    `Order reference: ${orderReference}`,
+    "",
+    "Customer details:",
+    `Name: ${formData.get("fullName")}`,
+    `Mobile: ${formData.get("phone")}`,
+    `Email: ${formData.get("email")}`,
+    "",
+    `Delivery address (${formData.get("addressType")}):`,
+    String(formData.get("addressLine1")),
+    String(formData.get("addressLine2")),
+    landmark ? `Landmark: ${landmark}` : "",
+    `City: ${formData.get("city")}`,
+    `District: ${formData.get("district")}`,
+    `State: ${formData.get("state")}`,
+    `PIN code: ${formData.get("pincode")}`,
+    "",
+    "Items:",
+    ...items.map(({ product, quantity }) => `${quantity} × ${product.name} — ${money(product.price * quantity)}`),
+    `Total: ${money(total)}`,
+    "Payment: Cash on delivery"
+  ].filter(Boolean).join("\n");
+  const whatsappUrl = `https://wa.me/918434509267?text=${encodeURIComponent(whatsappMessage)}`;
+  document.getElementById("whatsapp-order-link").href = whatsappUrl;
+
+  cart.clear();
+  updateCart();
+  checkoutForm.reset();
+  checkoutFormView.hidden = true;
+  orderConfirmation.hidden = false;
+  window.open(whatsappUrl, "_blank", "noopener,noreferrer");
+});
+
 document.getElementById("search-form").addEventListener("submit", (event) => {
   event.preventDefault();
   searchTerm = document.getElementById("search-input").value.trim().toLowerCase();
@@ -311,9 +420,18 @@ document.getElementById("cart-items").addEventListener("click", (event) => {
 document.getElementById("cart-button").addEventListener("click", openCart);
 document.getElementById("close-drawer").addEventListener("click", closeCart);
 document.getElementById("keep-browsing").addEventListener("click", closeCart);
-overlay.addEventListener("click", closeCart);
+document.getElementById("checkout-button").addEventListener("click", openCheckout);
+document.getElementById("close-checkout").addEventListener("click", closeCheckout);
+document.getElementById("continue-shopping").addEventListener("click", closeCheckout);
+overlay.addEventListener("click", () => {
+  if (!checkoutModal.hidden) closeCheckout();
+  else closeCart();
+});
 document.addEventListener("keydown", (event) => {
-  if (event.key === "Escape") closeCart();
+  if (event.key === "Escape") {
+    if (!checkoutModal.hidden) closeCheckout();
+    else closeCart();
+  }
   if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") {
     event.preventDefault();
     document.getElementById("search-input").focus();
@@ -335,7 +453,6 @@ document.getElementById("sort-button").addEventListener("click", (event) => {
 });
 
 document.getElementById("account-button").addEventListener("click", () => showToast("Account sign-in is coming soon!"));
-document.getElementById("checkout-button").addEventListener("click", () => showToast("Checkout is coming soon — your cart is saved right here."));
 document.getElementById("newsletter-form").addEventListener("submit", (event) => {
   event.preventDefault();
   showToast("You're on the list. Good things are coming! ✨");
