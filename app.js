@@ -1,4 +1,44 @@
 const products = [
+  {
+    id: 36,
+    name: "Apple iPhone 17 Pro (1 TB, Silver)",
+    category: "Electronics",
+    brand: "Apple",
+    price: 1,
+    oldPrice: null,
+    rating: null,
+    reviews: "0",
+    badge: "₹1 PROMO",
+    promoPrice: true,
+    image: "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/fd/IPhone_17_Pro_%282025-12-28%29.jpg/500px-IPhone_17_Pro_%282025-12-28%29.jpg",
+    imageCredit: "Olgierd Rudak · CC0",
+    imageSource: "https://commons.wikimedia.org/wiki/File:IPhone_17_Pro_(2025-12-28).jpg",
+    description: "Silver 1 TB iPhone 17 Pro with Apple's A19 Pro chip, a 6.3-inch Super Retina XDR display and a 48 MP Pro Fusion camera system. Confirm stock, warranty and delivery terms with the seller before payment.",
+    offerNote: "₹1 promotional price set by the seller. Confirm stock, warranty and delivery terms before paying.",
+    highlights: [
+      "1 TB storage · Silver finish",
+      "6.3-inch Super Retina XDR display with ProMotion up to 120 Hz",
+      "Apple A19 Pro chip",
+      "48 MP Pro Fusion rear camera system",
+      "18 MP Center Stage front camera"
+    ],
+    specifications: [
+      { label: "Brand", value: "Apple" },
+      { label: "Model", value: "iPhone 17 Pro" },
+      { label: "Storage", value: "1 TB" },
+      { label: "Colour", value: "Silver" },
+      { label: "Display", value: "6.3-inch Super Retina XDR with ProMotion" },
+      { label: "Processor", value: "Apple A19 Pro" },
+      { label: "Rear camera", value: "48 MP Pro Fusion camera system" },
+      { label: "Front camera", value: "18 MP Center Stage" },
+      { label: "Network", value: "5G" },
+      { label: "Condition", value: "New" },
+      { label: "Seller", value: "Allcart" },
+      { label: "Warranty", value: "Confirm warranty terms with seller before payment" },
+      { label: "Offer price", value: "₹1 promotional price" },
+      { label: "Availability", value: "Confirm stock and delivery serviceability with seller" }
+    ]
+  },
   { id: 1, name: "Cloud-soft everyday sneakers", category: "Fashion", price: 2499, oldPrice: 3299, rating: "4.8", reviews: "248", badge: "A CROWD FAVOURITE", image: "https://images.unsplash.com/photo-1542291026-7eec264c27ff?auto=format&fit=crop&w=700&q=85" },
   { id: 2, name: "The Sunday morning ceramic set", category: "Home", price: 899, oldPrice: 1199, rating: "4.9", reviews: "186", badge: "MADE FOR SLOW MORNINGS", image: "https://images.unsplash.com/photo-1514228742587-6b1558fcca3d?auto=format&fit=crop&w=700&q=85" },
   { id: 3, name: "Studio headphones, all day comfy", category: "Electronics", price: 3299, oldPrice: 4499, rating: "4.7", reviews: "312", badge: "A LITTLE ESCAPE", image: "https://images.unsplash.com/photo-1505740420928-5e560c06d30e?auto=format&fit=crop&w=700&q=85" },
@@ -85,12 +125,67 @@ function initializeProductPage() {
     ? `${product.brand} · ${product.category}`
     : product.category;
   document.getElementById("detail-name").textContent = product.name;
-  document.getElementById("detail-rating").textContent = product.rating;
-  document.getElementById("detail-reviews").textContent = `(${product.reviews} reviews)`;
+  const ratingContainer = document.getElementById("detail-rating-container");
+  ratingContainer.hidden = !product.rating;
+  if (product.rating) {
+    document.getElementById("detail-rating").textContent = product.rating;
+    document.getElementById("detail-reviews").textContent = `(${product.reviews} reviews)`;
+  }
   document.getElementById("detail-price").textContent = formatPrice(product.price);
-  document.getElementById("detail-old-price").textContent = formatPrice(product.oldPrice);
-  document.getElementById("detail-discount").textContent = `${Math.round((1 - product.price / product.oldPrice) * 100)}% off`;
-  document.getElementById("detail-description").textContent = `Explore this ${product.category.toLowerCase()} pick from Allcart.`;
+  const hasReferencePrice = Number.isFinite(product.oldPrice) && product.oldPrice > product.price;
+  const oldPriceLabel = document.getElementById("detail-old-price");
+  const discountLabel = document.getElementById("detail-discount");
+  oldPriceLabel.hidden = !hasReferencePrice;
+  discountLabel.hidden = !hasReferencePrice;
+  if (hasReferencePrice) {
+    oldPriceLabel.textContent = formatPrice(product.oldPrice);
+    discountLabel.textContent = `${Math.round((1 - product.price / product.oldPrice) * 100)}% off`;
+  }
+  document.getElementById("detail-description").textContent = product.description ||
+    `Explore this ${product.category.toLowerCase()} pick from Allcart.`;
+  const demoPriceNote = document.getElementById("detail-offer-note");
+  if (product.offerNote) {
+    demoPriceNote.textContent = product.offerNote;
+    demoPriceNote.hidden = false;
+  }
+  if (product.promoPrice) {
+    document.querySelector("#detail-delivery-note strong").textContent = "Delivery details";
+    document.querySelector("#detail-delivery-note small").textContent =
+      "The seller will confirm delivery serviceability and terms.";
+  }
+  if (product.demoOnly) {
+    demoPriceNote.textContent = "Demo offer only — not for sale. The reference price and availability have not been verified.";
+    demoPriceNote.hidden = false;
+    document.querySelector("#detail-delivery-note strong").textContent = "Demo listing only";
+    document.querySelector("#detail-delivery-note small").textContent = "Delivery is not available for this sample product.";
+    document.querySelector(".detail-actions").classList.add("demo-only-actions");
+  }
+
+  const highlightsSection = document.getElementById("detail-highlights-section");
+  const highlightsList = document.getElementById("detail-highlights");
+  if (product.highlights) {
+    highlightsList.replaceChildren();
+    product.highlights.forEach((highlight) => {
+      const item = document.createElement("li");
+      item.textContent = highlight;
+      highlightsList.append(item);
+    });
+    highlightsSection.hidden = false;
+  }
+
+  const specificationsSection = document.getElementById("detail-specifications-section");
+  const specificationsList = document.getElementById("detail-specifications");
+  if (product.specifications) {
+    specificationsList.replaceChildren();
+    product.specifications.forEach(({ label, value }) => {
+      const term = document.createElement("dt");
+      const description = document.createElement("dd");
+      term.textContent = label;
+      description.textContent = value;
+      specificationsList.append(term, description);
+    });
+    specificationsSection.hidden = false;
+  }
   document.getElementById("detail-badge").textContent = product.badge;
   const detailImage = document.getElementById("detail-image");
   detailImage.src = product.image;
@@ -103,6 +198,12 @@ function initializeProductPage() {
     imageCredit.hidden = false;
   }
   detail.hidden = false;
+  if (product.demoOnly) {
+    addButton.disabled = true;
+    addButton.textContent = "Demo listing · not for sale";
+    document.getElementById("quantity-decrease").parentElement.parentElement.hidden = true;
+    document.getElementById("detail-buy-button").hidden = true;
+  }
 
   function updateCartCount() {
     const count = [...cart.values()].reduce((sum, item) => sum + item.quantity, 0);
@@ -133,11 +234,13 @@ function initializeProductPage() {
     quantity += 1;
     quantityLabel.textContent = quantity;
   });
-  addButton.addEventListener("click", addProductToCart);
-  document.getElementById("detail-buy-button").addEventListener("click", () => {
-    addProductToCart();
-    window.location.href = "index.html?openCart=1";
-  });
+  if (!product.demoOnly) {
+    addButton.addEventListener("click", addProductToCart);
+    document.getElementById("detail-buy-button").addEventListener("click", () => {
+      addProductToCart();
+      window.location.href = "index.html?openCart=1";
+    });
+  }
   updateCartCount();
 }
 
@@ -164,7 +267,35 @@ const toast = document.getElementById("toast");
 const checkoutModal = document.getElementById("checkout-modal");
 const checkoutForm = document.getElementById("checkout-form");
 const checkoutFormView = document.getElementById("checkout-form-view");
+const checkoutPaymentView = document.getElementById("checkout-payment-view");
+const paymentForm = document.getElementById("payment-confirmation-form");
 const orderConfirmation = document.getElementById("order-confirmation");
+const accountModal = document.getElementById("account-modal");
+const accountLoginForm = document.getElementById("account-login-form");
+const accountCreateForm = document.getElementById("account-create-form");
+const accountMessage = document.getElementById("account-message");
+const accountsStorageKey = "allcart-demo-accounts";
+const currentAccountStorageKey = "allcart-demo-current-phone";
+const accounts = (() => {
+  const savedAccounts = localStorage.getItem(accountsStorageKey);
+  if (savedAccounts === null) return [];
+  const parsedAccounts = JSON.parse(savedAccounts);
+  if (!Array.isArray(parsedAccounts) || parsedAccounts.some((account) =>
+    !account ||
+    typeof account.fullName !== "string" ||
+    !account.fullName.trim() ||
+    typeof account.phone !== "string" ||
+    !/^[6-9][0-9]{9}$/.test(account.phone)
+  )) {
+    throw new TypeError("Saved Allcart demo accounts are invalid.");
+  }
+  return parsedAccounts;
+})();
+const savedAccountPhone = localStorage.getItem(currentAccountStorageKey);
+let currentAccount = accounts.find((account) => account.phone === savedAccountPhone) || null;
+if (savedAccountPhone && !currentAccount) localStorage.removeItem(currentAccountStorageKey);
+let pendingAccountAction = null;
+let pendingOrder = null;
 document.getElementById("search-input").value = searchTerm;
 document.querySelectorAll(".category-link").forEach((item) => item.classList.toggle("active", item.dataset.category === activeCategory));
 
@@ -175,7 +306,7 @@ function money(amount) {
 function visibleProducts() {
   let items = products.filter((product) => {
     const matchesCategory = activeCategory === "All" || product.category === activeCategory;
-    const matchesSearch = `${product.name} ${product.category} ${product.badge}`.toLowerCase().includes(searchTerm);
+    const matchesSearch = `${product.name} ${product.brand || ""} ${product.category} ${product.badge}`.toLowerCase().includes(searchTerm);
     return matchesCategory && matchesSearch;
   });
   if (sortByPrice) items = [...items].sort((a, b) => a.price - b.price);
@@ -185,22 +316,23 @@ function visibleProducts() {
 function renderProducts() {
   const items = visibleProducts();
   grid.innerHTML = items.map((product) => `
-    <article class="product-card">
+    <article class="product-card ${product.promoPrice ? "promo-product-card" : product.demoOnly ? "demo-product-card" : ""}">
       <div class="product-image">
         <a class="product-image-link" href="product.html?id=${product.id}" aria-label="View ${product.name}">
           <img src="${product.image}" alt="${product.name}" loading="lazy" />
         </a>
-        <span class="product-badge ${product.oldPrice ? "sale" : ""}">${product.badge}</span>
+        <span class="product-badge ${product.oldPrice ? "sale" : product.promoPrice ? "promo" : ""}">${product.badge}</span>
         ${product.imageCredit ? `<a class="photo-credit" href="${product.imageSource}" target="_blank" rel="noreferrer" aria-label="Image credit: ${product.imageCredit}">Photo: ${product.imageCredit}</a>` : ""}
         <button class="wishlist-button ${wishlist.has(product.id) ? "liked" : ""}" data-wishlist="${product.id}" aria-label="${wishlist.has(product.id) ? "Remove from" : "Add to"} wishlist">${wishlist.has(product.id) ? "♥" : "♡"}</button>
       </div>
       <div class="product-info">
         <span class="product-category">${product.category}</span>
         <h3 class="product-name"><a class="product-title-link" href="product.html?id=${product.id}">${product.name}</a></h3>
-        <div class="rating"><span class="rating-star">★</span><strong>${product.rating}</strong><span class="rating-count">(${product.reviews} reviews)</span></div>
-        <div class="product-bottom"><span class="price">${money(product.price)}<span class="old-price">${money(product.oldPrice)}</span><span class="discount">${Math.round((1 - product.price / product.oldPrice) * 100)}% off</span></span></div>
-        <button class="add-button ${cart.has(product.id) ? "added" : ""}" data-add="${product.id}" aria-label="Add ${product.name} to cart">${cart.has(product.id) ? "✓ Added" : "Add to cart"}</button>
-        <span class="delivery-note">Free delivery</span>
+        <div class="rating">${product.rating ? `<span class="rating-star">★</span><strong>${product.rating}</strong><span class="rating-count">(${product.reviews} reviews)</span>` : "<span>Not yet rated</span>"}</div>
+        <div class="product-bottom"><span class="price">${money(product.price)}${product.oldPrice ? `<span class="old-price">${money(product.oldPrice)}</span><span class="discount">${Math.round((1 - product.price / product.oldPrice) * 100)}% off</span>` : ""}</span></div>
+        ${product.promoPrice ? '<span class="product-offer-note">Promotional price · confirm stock and delivery</span>' : product.demoOnly ? '<span class="product-demo-price-note">Demo offer · not for sale</span>' : ""}
+        <button class="add-button ${cart.has(product.id) ? "added" : ""}" data-add="${product.id}" aria-label="${product.demoOnly ? "Demo listing, not for sale" : `Add ${product.name} to cart`}" ${product.demoOnly ? "disabled" : ""}>${product.demoOnly ? "Demo only" : cart.has(product.id) ? "✓ Added" : "Add to cart"}</button>
+        ${product.demoOnly ? "" : '<span class="delivery-note">Free delivery</span>'}
       </div>
     </article>
   `).join("");
@@ -265,24 +397,97 @@ function renderCheckoutItems(container, items) {
   });
 }
 
+function updateAccountButton() {
+  const accountButton = document.getElementById("account-button");
+  const accountLabel = document.getElementById("account-label");
+  accountLabel.textContent = currentAccount
+    ? `Hi, ${currentAccount.fullName.split(/\s+/)[0]}`
+    : "Account";
+  accountButton.setAttribute(
+    "aria-label",
+    currentAccount ? `Your account, signed in as ${currentAccount.fullName}` : "Your account"
+  );
+}
+
+function openAccountModal(action) {
+  pendingAccountAction = action || null;
+  accountMessage.textContent = "";
+  const authView = document.getElementById("account-auth-view");
+  const profileView = document.getElementById("account-profile-view");
+  authView.hidden = Boolean(currentAccount);
+  profileView.hidden = !currentAccount;
+  if (currentAccount) {
+    document.getElementById("account-profile-name").textContent = currentAccount.fullName;
+    document.getElementById("account-profile-phone").textContent = currentAccount.phone;
+  } else {
+    document.getElementById("account-login-form").elements.phone.value = "";
+    setAccountMode("login");
+  }
+  accountModal.hidden = false;
+  accountModal.setAttribute("aria-hidden", "false");
+  overlay.classList.add("open");
+  document.body.style.overflow = "hidden";
+  if (!currentAccount) accountLoginForm.elements.phone.focus();
+}
+
+function closeAccountModal() {
+  accountModal.hidden = true;
+  accountModal.setAttribute("aria-hidden", "true");
+  overlay.classList.remove("open");
+  document.body.style.overflow = "";
+  pendingAccountAction = null;
+}
+
+function setAccountMode(mode) {
+  const creatingAccount = mode === "create";
+  document.getElementById("account-login-tab").classList.toggle("active", !creatingAccount);
+  document.getElementById("account-create-tab").classList.toggle("active", creatingAccount);
+  document.getElementById("account-login-tab").setAttribute("aria-selected", String(!creatingAccount));
+  document.getElementById("account-create-tab").setAttribute("aria-selected", String(creatingAccount));
+  accountLoginForm.hidden = creatingAccount;
+  accountCreateForm.hidden = !creatingAccount;
+  accountMessage.textContent = "";
+}
+
+function finishAccountSignIn(message) {
+  localStorage.setItem(currentAccountStorageKey, currentAccount.phone);
+  updateAccountButton();
+  const nextAction = pendingAccountAction;
+  closeAccountModal();
+  showToast(message);
+  if (nextAction === "checkout") openCheckout();
+}
+
 function openCheckout() {
   if (cart.size === 0) {
     showToast("Add an item to your cart before checkout.");
     return;
   }
+  if (!currentAccount) {
+    closeCart();
+    openAccountModal("checkout");
+    return;
+  }
   closeCart();
-  const items = [...cart.values()];
-  renderCheckoutItems(document.getElementById("checkout-items"), items);
-  document.getElementById("checkout-total").textContent = money(
-    items.reduce((total, { product, quantity }) => total + product.price * quantity, 0)
-  );
-  checkoutFormView.hidden = false;
+  if (!pendingOrder) {
+    checkoutForm.elements.fullName.value = currentAccount.fullName;
+    checkoutForm.elements.phone.value = currentAccount.phone;
+    const items = [...cart.values()];
+    renderCheckoutItems(document.getElementById("checkout-items"), items);
+    document.getElementById("checkout-total").textContent = money(
+      items.reduce((total, { product, quantity }) => total + product.price * quantity, 0)
+    );
+  }
+  document.getElementById("checkout-title").textContent = pendingOrder ? "Online payment" : "Delivery details";
+  checkoutFormView.hidden = Boolean(pendingOrder);
+  checkoutPaymentView.hidden = !pendingOrder;
   orderConfirmation.hidden = true;
   checkoutModal.hidden = false;
   checkoutModal.setAttribute("aria-hidden", "false");
   overlay.classList.add("open");
   document.body.style.overflow = "hidden";
-  checkoutForm.elements.fullName.focus();
+  if (pendingOrder) paymentForm.elements.paymentReference.focus();
+  else checkoutForm.elements.fullName.focus();
 }
 
 function closeCheckout() {
@@ -294,56 +499,117 @@ function closeCheckout() {
 
 checkoutForm.addEventListener("submit", (event) => {
   event.preventDefault();
+  if (!currentAccount) {
+    closeCheckout();
+    openAccountModal("checkout");
+    return;
+  }
   if (cart.size === 0) {
     closeCheckout();
-    showToast("Your cart is empty. Add an item to place an order.");
+    showToast("Your cart is empty. Add an item to continue.");
     return;
   }
 
   const formData = new FormData(checkoutForm);
-  const items = [...cart.values()];
+  const items = [...cart.values()].map(({ product, quantity }) => ({ product, quantity }));
   const total = items.reduce((sum, { product, quantity }) => sum + product.price * quantity, 0);
   const landmark = String(formData.get("landmark")).trim();
   const addressLines = [
-    formData.get("addressLine1"),
-    formData.get("addressLine2"),
+    String(formData.get("addressLine1")),
+    String(formData.get("addressLine2")),
     landmark ? `Near ${landmark}` : "",
     `${formData.get("city")}, ${formData.get("district")}`,
     `${formData.get("state")} - ${formData.get("pincode")}`
   ].filter(Boolean);
 
   const orderReference = `AC-${Date.now().toString(36).toUpperCase()}`;
+  pendingOrder = {
+    orderReference,
+    total,
+    items,
+    customer: {
+      fullName: String(formData.get("fullName")),
+      phone: String(formData.get("phone")),
+      email: String(formData.get("email")),
+      addressType: String(formData.get("addressType")),
+      addressLine1: String(formData.get("addressLine1")),
+      addressLine2: String(formData.get("addressLine2")),
+      landmark,
+      city: String(formData.get("city")),
+      district: String(formData.get("district")),
+      state: String(formData.get("state")),
+      pincode: String(formData.get("pincode"))
+    },
+    addressLines
+  };
+
+  document.getElementById("payment-amount").textContent = money(total);
+  const upiParameters = new URLSearchParams({
+    pa: "8434509267-2@ybl",
+    pn: "Indian Overseas Bank - 1843",
+    am: total.toFixed(2),
+    cu: "INR",
+    tn: `Allcart ${orderReference}`
+  });
+  document.getElementById("upi-pay-link").href = `upi://pay?${upiParameters.toString()}`;
+  document.getElementById("checkout-title").textContent = "Online payment";
+  checkoutFormView.hidden = true;
+  checkoutPaymentView.hidden = false;
+  paymentForm.elements.paymentReference.focus();
+});
+
+paymentForm.addEventListener("submit", (event) => {
+  event.preventDefault();
+  if (!currentAccount) {
+    closeCheckout();
+    openAccountModal("checkout");
+    return;
+  }
+  if (!pendingOrder) {
+    checkoutPaymentView.hidden = true;
+    checkoutFormView.hidden = false;
+    showToast("Please enter your delivery details again.");
+    return;
+  }
+
+  const paymentData = new FormData(paymentForm);
+  const paymentReference = String(paymentData.get("paymentReference"));
+  const { orderReference, total, items, customer, addressLines } = pendingOrder;
   document.getElementById("confirmation-order-number").textContent = orderReference;
   document.getElementById("confirmation-customer").textContent =
-    `${formData.get("fullName")} · ${formData.get("addressType")} address`;
+    `${customer.fullName} · ${customer.addressType} address`;
   document.getElementById("confirmation-address").textContent = addressLines.join(", ");
   document.getElementById("confirmation-contact").textContent =
-    `${formData.get("phone")} · ${formData.get("email")}`;
+    `${customer.phone} · ${customer.email}`;
   renderCheckoutItems(document.getElementById("confirmation-items"), items);
   document.getElementById("confirmation-total").textContent = money(total);
+  document.getElementById("confirmation-payment-reference").textContent =
+    `UPI reference provided: ${paymentReference}`;
+  document.getElementById("tracking-destination").textContent = addressLines.join(", ");
 
   const whatsappMessage = [
     "Allcart order request",
     `Order reference: ${orderReference}`,
     "",
     "Customer details:",
-    `Name: ${formData.get("fullName")}`,
-    `Mobile: ${formData.get("phone")}`,
-    `Email: ${formData.get("email")}`,
+    `Name: ${customer.fullName}`,
+    `Mobile: ${customer.phone}`,
+    `Email: ${customer.email}`,
     "",
-    `Delivery address (${formData.get("addressType")}):`,
-    String(formData.get("addressLine1")),
-    String(formData.get("addressLine2")),
-    landmark ? `Landmark: ${landmark}` : "",
-    `City: ${formData.get("city")}`,
-    `District: ${formData.get("district")}`,
-    `State: ${formData.get("state")}`,
-    `PIN code: ${formData.get("pincode")}`,
+    `Delivery address (${customer.addressType}):`,
+    customer.addressLine1,
+    customer.addressLine2,
+    customer.landmark ? `Landmark: ${customer.landmark}` : "",
+    `City: ${customer.city}`,
+    `District: ${customer.district}`,
+    `State: ${customer.state}`,
+    `PIN code: ${customer.pincode}`,
     "",
     "Items:",
     ...items.map(({ product, quantity }) => `${quantity} × ${product.name} — ${money(product.price * quantity)}`),
     `Total: ${money(total)}`,
-    "Payment: Cash on delivery"
+    "Payment: UPI payment reported by customer; verify before fulfilment.",
+    `UPI transaction reference: ${paymentReference}`
   ].filter(Boolean).join("\n");
   const whatsappUrl = `https://wa.me/918434509267?text=${encodeURIComponent(whatsappMessage)}`;
   document.getElementById("whatsapp-order-link").href = whatsappUrl;
@@ -351,6 +617,10 @@ checkoutForm.addEventListener("submit", (event) => {
   cart.clear();
   updateCart();
   checkoutForm.reset();
+  paymentForm.reset();
+  pendingOrder = null;
+  document.getElementById("checkout-title").textContent = "Order tracking";
+  checkoutPaymentView.hidden = true;
   checkoutFormView.hidden = true;
   orderConfirmation.hidden = false;
   window.open(whatsappUrl, "_blank", "noopener,noreferrer");
@@ -423,13 +693,59 @@ document.getElementById("keep-browsing").addEventListener("click", closeCart);
 document.getElementById("checkout-button").addEventListener("click", openCheckout);
 document.getElementById("close-checkout").addEventListener("click", closeCheckout);
 document.getElementById("continue-shopping").addEventListener("click", closeCheckout);
+document.getElementById("account-button").addEventListener("click", () => openAccountModal());
+document.getElementById("close-account").addEventListener("click", closeAccountModal);
+document.getElementById("account-login-tab").addEventListener("click", () => setAccountMode("login"));
+document.getElementById("account-create-tab").addEventListener("click", () => setAccountMode("create"));
+accountLoginForm.addEventListener("submit", (event) => {
+  event.preventDefault();
+  const phone = String(new FormData(accountLoginForm).get("phone"));
+  const account = accounts.find((savedAccount) => savedAccount.phone === phone);
+  if (!account) {
+    accountMessage.textContent = "No account found for this number. Create an account first.";
+    return;
+  }
+  currentAccount = account;
+  accountLoginForm.reset();
+  finishAccountSignIn("You're logged in.");
+});
+accountCreateForm.addEventListener("submit", (event) => {
+  event.preventDefault();
+  const formData = new FormData(accountCreateForm);
+  const fullName = String(formData.get("fullName")).trim();
+  const phone = String(formData.get("phone"));
+  if (!fullName) {
+    accountMessage.textContent = "Enter your full name to create an account.";
+    return;
+  }
+  if (accounts.some((account) => account.phone === phone)) {
+    setAccountMode("login");
+    accountLoginForm.elements.phone.value = phone;
+    accountMessage.textContent = "An account already uses this number. Log in instead.";
+    return;
+  }
+  currentAccount = { fullName, phone };
+  accounts.push(currentAccount);
+  localStorage.setItem(accountsStorageKey, JSON.stringify(accounts));
+  accountCreateForm.reset();
+  finishAccountSignIn("Your account is ready.");
+});
+document.getElementById("account-logout-button").addEventListener("click", () => {
+  localStorage.removeItem(currentAccountStorageKey);
+  currentAccount = null;
+  updateAccountButton();
+  closeAccountModal();
+  showToast("You have logged out.");
+});
 overlay.addEventListener("click", () => {
-  if (!checkoutModal.hidden) closeCheckout();
+  if (!accountModal.hidden) closeAccountModal();
+  else if (!checkoutModal.hidden) closeCheckout();
   else closeCart();
 });
 document.addEventListener("keydown", (event) => {
   if (event.key === "Escape") {
-    if (!checkoutModal.hidden) closeCheckout();
+    if (!accountModal.hidden) closeAccountModal();
+    else if (!checkoutModal.hidden) closeCheckout();
     else closeCart();
   }
   if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") {
@@ -452,7 +768,6 @@ document.getElementById("sort-button").addEventListener("click", (event) => {
   renderProducts();
 });
 
-document.getElementById("account-button").addEventListener("click", () => showToast("Account sign-in is coming soon!"));
 document.getElementById("newsletter-form").addEventListener("submit", (event) => {
   event.preventDefault();
   showToast("You're on the list. Good things are coming! ✨");
@@ -460,5 +775,6 @@ document.getElementById("newsletter-form").addEventListener("submit", (event) =>
 });
 
 updateCart();
+updateAccountButton();
 if (new URLSearchParams(window.location.search).get("openCart") === "1") openCart();
 }

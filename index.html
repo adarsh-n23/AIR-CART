@@ -36,7 +36,7 @@
       <div class="header-actions">
         <button class="icon-button account-button" id="account-button" aria-label="Your account">
           <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.5"></circle><path d="M5 20a7 7 0 0 1 14 0"></path></svg>
-          <span>Account</span>
+          <span id="account-label">Account</span>
         </button>
         <button class="icon-button cart-button" id="cart-button" aria-label="Shopping cart">
           <span class="cart-icon-wrap"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h2l2.2 11.1a2 2 0 0 0 2 1.6h8.5a2 2 0 0 0 2-1.6L21 8H6"></path><circle cx="10" cy="20" r="1"></circle><circle cx="18" cy="20" r="1"></circle></svg><span class="cart-count" id="cart-count">0</span></span>
@@ -56,6 +56,18 @@
         <button class="category-link" data-category="Sports"><span class="category-icon">🏸</span><span>Sports</span></button>
         <button class="category-link" data-category="Books"><span class="category-icon">📚</span><span>Books</span></button>
       </nav>
+
+      <section class="featured-phone-banner" aria-labelledby="featured-phone-title">
+        <div class="featured-phone-copy">
+          <span class="featured-phone-badge">₹1 PROMOTIONAL PRICE</span>
+          <h2 id="featured-phone-title">Apple iPhone 17 Pro</h2>
+          <p>1 TB · Silver · A19 Pro · 48 MP Pro Fusion camera</p>
+          <div class="featured-phone-price"><strong>₹1</strong><span>Promotional price</span></div>
+          <small>Confirm stock, warranty and delivery terms with the seller before payment.</small>
+          <a class="featured-phone-cta" href="product.html?id=36">View details & order <span>→</span></a>
+        </div>
+        <img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/f/fd/IPhone_17_Pro_%282025-12-28%29.jpg/500px-IPhone_17_Pro_%282025-12-28%29.jpg" alt="Silver iPhone 17 Pro, photo by Olgierd Rudak, CC0" />
+      </section>
 
       <section class="hero" aria-label="Featured collection">
         <div class="hero-copy">
@@ -110,9 +122,9 @@
       <div class="cart-footer" id="cart-footer"><div class="subtotal"><span>Subtotal</span><strong id="cart-subtotal">₹0</strong></div><p>Shipping and any applicable discounts are calculated at checkout.</p><button class="checkout-button" id="checkout-button">Continue to checkout <span>→</span></button></div>
     </aside>
     <section class="checkout-modal" id="checkout-modal" role="dialog" aria-modal="true" aria-labelledby="checkout-title" aria-hidden="true" hidden>
-      <div class="checkout-header"><div><span class="eyebrow">SECURE CHECKOUT</span><h2 id="checkout-title">Delivery details</h2></div><button class="close-drawer" id="close-checkout" aria-label="Close checkout">×</button></div>
+      <div class="checkout-header"><div><span class="eyebrow">ALLCART CHECKOUT</span><h2 id="checkout-title">Delivery details</h2></div><button class="close-drawer" id="close-checkout" aria-label="Close checkout">×</button></div>
       <div id="checkout-form-view">
-        <p class="checkout-notice">Demo checkout only: payment and delivery are not connected. On submit, WhatsApp opens with these details addressed to 8434509267; you must tap Send there.</p>
+        <p class="checkout-notice">Online payment only. After entering your delivery details, scan the UPI QR and pay the order total. Payment must be verified manually before fulfilment.</p>
         <div class="checkout-order-summary"><div class="checkout-items" id="checkout-items"></div><div class="checkout-total"><span>Order total</span><strong id="checkout-total">₹0</strong></div></div>
         <form id="checkout-form">
           <div class="checkout-fields">
@@ -127,20 +139,87 @@
             <label>State / Union Territory<input name="state" autocomplete="address-level1" maxlength="80" required /></label>
             <label>PIN code<input name="pincode" inputmode="numeric" autocomplete="postal-code" pattern="[0-9]{6}" maxlength="6" placeholder="6-digit PIN code" required /></label>
             <label>Address type<select name="addressType" required><option value="Home">Home</option><option value="Work">Work</option><option value="Other">Other</option></select></label>
-            <div class="checkout-payment"><strong>Payment method</strong><span>Cash on delivery <small>(demo only)</small></span></div>
+            <div class="checkout-payment"><strong>Payment method</strong><span>Online payment via UPI</span></div>
           </div>
-          <button class="checkout-button checkout-submit" type="submit">Place demo order <span>→</span></button>
+          <button class="checkout-button checkout-submit" type="submit">Continue to payment <span>→</span></button>
+        </form>
+      </div>
+      <div id="checkout-payment-view" hidden>
+        <p class="checkout-notice">Pay the exact amount below by scanning this QR or opening your UPI app. Then enter the UPI transaction reference so the recipient can verify your payment.</p>
+        <div class="payment-panel">
+          <img class="payment-qr" src="payment-qr.png" alt="UPI payment QR for Indian Overseas Bank account ending 1843" />
+          <div class="payment-details">
+            <span class="payment-amount-label">Amount to pay</span>
+            <strong class="payment-amount" id="payment-amount">₹0</strong>
+            <span class="upi-id-label">UPI ID</span>
+            <strong class="upi-id">8434509267-2@ybl</strong>
+            <a class="checkout-button checkout-submit upi-pay-link" id="upi-pay-link" href="#">Pay with a UPI app <span>↗</span></a>
+          </div>
+        </div>
+        <form id="payment-confirmation-form">
+          <label class="payment-reference-label">UPI transaction reference / UTR
+            <input name="paymentReference" inputmode="text" autocomplete="off" minlength="6" maxlength="30" pattern="[A-Za-z0-9-]{6,30}" placeholder="Enter the reference from your UPI app" required />
+          </label>
+          <p class="payment-verification-note">This demo cannot verify payments automatically. The order request will be sent to WhatsApp for manual payment verification.</p>
+          <button class="checkout-button checkout-submit" type="submit">I have paid — continue <span>→</span></button>
         </form>
       </div>
       <div class="order-confirmation" id="order-confirmation" hidden>
         <span class="order-success-mark" aria-hidden="true">✓</span>
-        <h3>Details ready to share</h3>
-        <p class="checkout-notice">WhatsApp opens with your order details addressed to 8434509267. If it does not open, use the button below. Tap Send in WhatsApp to send your request; this demo site does not process payment or delivery.</p>
+        <h3>Payment details ready to verify</h3>
+        <p class="checkout-notice">WhatsApp opens with your order and UPI reference addressed to 8434509267. If it does not open, use the button below. Tap Send in WhatsApp; payment must be verified manually before fulfilment.</p>
         <p class="order-number">Order reference: <strong id="confirmation-order-number"></strong></p>
         <div class="confirmation-section"><h4>Delivery to</h4><p id="confirmation-customer"></p><p id="confirmation-address"></p><p id="confirmation-contact"></p></div>
-        <div class="confirmation-section"><h4>Items</h4><div class="checkout-items" id="confirmation-items"></div><div class="checkout-total"><span>Order total · COD</span><strong id="confirmation-total"></strong></div></div>
+        <div class="confirmation-section"><h4>Items</h4><div class="checkout-items" id="confirmation-items"></div><div class="checkout-total"><span>Order total · UPI</span><strong id="confirmation-total"></strong></div><p id="confirmation-payment-reference"></p></div>
+        <section class="tracking-card" aria-labelledby="tracking-title">
+          <div class="tracking-heading"><h4 id="tracking-title">Order tracking</h4><span class="tracking-status">Payment verification pending</span></div>
+          <p class="tracking-disclaimer">Demo tracker: this website cannot verify payments or receive courier GPS updates. Tracking becomes live only after backend and courier integration.</p>
+          <div class="tracking-destination"><span class="tracking-pin" aria-hidden="true">●</span><div><strong>Delivery destination</strong><span id="tracking-destination"></span></div></div>
+          <ol class="tracking-steps">
+            <li class="tracking-step-current"><span class="tracking-step-marker">1</span><div><strong>UPI payment reported</strong><small>Waiting for recipient to verify the transaction</small></div></li>
+            <li><span class="tracking-step-marker">2</span><div><strong>Order confirmed</strong><small>Pending payment verification</small></div></li>
+            <li><span class="tracking-step-marker">3</span><div><strong>Packed and shipped</strong><small>Courier tracking will appear after dispatch</small></div></li>
+            <li><span class="tracking-step-marker">4</span><div><strong>Out for delivery</strong><small>Live location is not available in this demo</small></div></li>
+            <li><span class="tracking-step-marker">5</span><div><strong>Delivered</strong></div></li>
+          </ol>
+        </section>
         <a class="checkout-button checkout-submit" id="whatsapp-order-link" href="#" target="_blank" rel="noopener noreferrer">Open WhatsApp to send <span>→</span></a>
         <button class="checkout-button checkout-submit" id="continue-shopping" type="button">Continue shopping</button>
+      </div>
+    </section>
+    <section class="account-modal" id="account-modal" role="dialog" aria-modal="true" aria-labelledby="account-title" aria-hidden="true" hidden>
+      <div class="checkout-header">
+        <div><span class="eyebrow">WELCOME TO ALLCART</span><h2 id="account-title">Your account</h2></div>
+        <button class="close-drawer" id="close-account" aria-label="Close account">×</button>
+      </div>
+      <div id="account-auth-view">
+        <p class="account-demo-notice">Local demo account: your details stay in this browser. Mobile numbers are not OTP-verified, so this is not secure authentication.</p>
+        <div class="account-mode-tabs" role="tablist" aria-label="Account action">
+          <button type="button" class="account-mode active" id="account-login-tab" role="tab" aria-selected="true">Log in</button>
+          <button type="button" class="account-mode" id="account-create-tab" role="tab" aria-selected="false">Create account</button>
+        </div>
+        <form id="account-login-form">
+          <label class="account-field">Mobile number
+            <input name="phone" type="tel" inputmode="numeric" autocomplete="tel" pattern="[6-9][0-9]{9}" maxlength="10" placeholder="10-digit mobile number" required />
+          </label>
+          <button class="checkout-button checkout-submit" type="submit">Log in with mobile number <span>→</span></button>
+        </form>
+        <form id="account-create-form" hidden>
+          <label class="account-field">Full name
+            <input name="fullName" autocomplete="name" maxlength="80" required />
+          </label>
+          <label class="account-field">Mobile number
+            <input name="phone" type="tel" inputmode="numeric" autocomplete="tel" pattern="[6-9][0-9]{9}" maxlength="10" placeholder="10-digit mobile number" required />
+          </label>
+          <button class="checkout-button checkout-submit" type="submit">Create account <span>→</span></button>
+        </form>
+        <p class="account-message" id="account-message" role="status" aria-live="polite"></p>
+      </div>
+      <div id="account-profile-view" hidden>
+        <p class="account-profile-name" id="account-profile-name"></p>
+        <p class="account-profile-phone" id="account-profile-phone"></p>
+        <p class="account-demo-notice">This demo account is saved only in this browser and has no OTP verification.</p>
+        <button class="checkout-button checkout-submit account-logout" id="account-logout-button" type="button">Log out</button>
       </div>
     </section>
     <div class="toast" id="toast" role="status" aria-live="polite"></div>

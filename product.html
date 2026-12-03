@@ -51,15 +51,24 @@
         <div class="product-detail-copy">
           <span class="eyebrow" id="detail-category"></span>
           <h1 id="detail-name"></h1>
-          <div class="detail-rating"><span>★</span><strong id="detail-rating"></strong><span id="detail-reviews"></span></div>
+          <div class="detail-rating" id="detail-rating-container"><span>★</span><strong id="detail-rating"></strong><span id="detail-reviews"></span></div>
           <div class="detail-price-row">
             <strong class="detail-price" id="detail-price"></strong>
             <span class="detail-old-price" id="detail-old-price"></span>
             <span class="detail-discount" id="detail-discount"></span>
           </div>
+          <p class="detail-offer-note" id="detail-offer-note" hidden></p>
           <p class="detail-description" id="detail-description"></p>
+          <section class="detail-highlights" id="detail-highlights-section" hidden>
+            <h2>Highlights</h2>
+            <ul id="detail-highlights"></ul>
+          </section>
+          <section class="detail-specifications" id="detail-specifications-section" hidden>
+            <h2>Specifications</h2>
+            <dl id="detail-specifications"></dl>
+          </section>
 
-          <div class="detail-delivery">
+          <div class="detail-delivery" id="detail-delivery-note">
             <span class="delivery-check">✓</span>
             <div><strong>Free delivery</strong><small>Delivery options are shown at checkout.</small></div>
           </div>
@@ -77,7 +86,7 @@
             <button class="detail-add-button" id="detail-add-button">Add to cart</button>
             <button class="detail-buy-button" id="detail-buy-button">Buy now</button>
           </div>
-          <p class="detail-demo-note">Demo storefront: product availability, ratings and checkout are not live.</p>
+          <p class="detail-demo-note">UPI payments are not automatically verified. Send the payment reference on WhatsApp; the seller must confirm payment, stock and delivery.</p>
         </div>
       </section>
 
